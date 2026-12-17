@@ -1,0 +1,26 @@
+# 3단계: 학습 묶음에서 스트레스 후보 노드 찾기 (Dreaddit)
+
+model:
+  name: Qwen/Qwen2.5-3B-Instruct
+  dtype: bfloat16
+  device: cuda
+
+paths:
+  data: data/dreaddit_dataset.json
+  stage2_config: configs/stage2.yaml   # 층, SAE 설정
+  sae: outputs/stage2/sae.pt
+  results_dir: outputs/stage3
+
+tasks:
+  target: stress
+  contrasts: [non_stress]
+
+cv:
+  folds: 5          # 라벨과 커뮤니티 비율을 함께 맞춰 글 전체를 5묶음으로 나눈다
+  seed: 0
+
+nodes:
+  min_active_frac: 0.5   # 학습 묶음 스트레스 글 중 이 비율 이상에서 켜진 노드만 남긴다
+  n_candidates: 10       # 묶음마다 AUC 상위 몇 개를 후보로 둘지
+
+batch: 16                # 한 번에 Qwen에 넣는 글 수

@@ -1,0 +1,12 @@
+# 이 저장소에 올리지 않는 파일
+results.md
+
+# 용량이 큰 파일 (스크립트로 다시 만들 수 있다)
+data/corpus/
+data/dreaddit_dataset.json
+outputs/stage1/hidden_states.npz
+outputs/stage2/sae.pt
+outputs/stage3/node_values.npz
+
+__pycache__/
+*.pyc

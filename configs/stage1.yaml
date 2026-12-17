@@ -1,0 +1,38 @@
+# 1단계: 레이어별 probe 설정 (Dreaddit)
+
+model:
+  name: Qwen/Qwen2.5-3B-Instruct
+  dtype: bfloat16
+  device: cuda
+
+paths:
+  data: data/dreaddit_dataset.json
+  hidden_states: outputs/stage1/hidden_states.npz
+  results_dir: outputs/stage1
+
+# 글 하나를 벡터 하나로 줄이는 방법. 검증 데이터로 층과 함께 고른다.
+#   last: 마지막 토큰 / mean: 모든 토큰 평균
+poolings: [last, mean]
+
+# 이진 분류 과제: target vs contrast (Dreaddit은 스트레스 / 스트레스 아님 하나)
+tasks:
+  target: stress
+  contrasts: [non_stress]
+
+probe:
+  C: 0.1            # 로지스틱 회귀 규제 강도 (작을수록 강한 규제)
+  max_iter: 5000
+
+# 교차검증: 바깥 5묶음으로 판정, 그 안의 학습 데이터에서 4묶음으로 (요약 방법, 층)을 고른다
+cv:
+  outer_folds: 5
+  inner_folds: 4
+
+tfidf:
+  analyzer: word
+  ngram_range: [1, 2]
+
+stats:
+  n_bootstrap: 2000
+  alpha: 0.05       # 과제 수로 Bonferroni 보정
+  seed: 0

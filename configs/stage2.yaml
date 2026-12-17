@@ -1,0 +1,49 @@
+# 2단계: 1단계에서 고른 층에 SAE 학습 (영어)
+
+model:
+  name: Qwen/Qwen2.5-3B-Instruct
+  dtype: bfloat16
+  device: cuda
+
+# 1단계 번호 기준 (0 = 임베딩). 1단계 결과를 보고 정한다.
+layer: 22
+
+paths:
+  dataset: data/dreaddit_dataset.json        # 일반 코퍼스에서 이 글과 겹치는 문서는 뺀다
+  corpus_train: data/corpus/fineweb_en_train.jsonl
+  corpus_eval: data/corpus/fineweb_en_eval.jsonl
+  corpus_heldout: data/corpus/fineweb_en_heldout.jsonl   # 4단계에서 노드가 크게 켜지는 문서를 찾는 데 쓴다
+  results_dir: outputs/stage2
+
+# 일반 코퍼스: FineWeb 영어 (웹 문서). 한 스트림에서 차례로 학습용, 평가용, 4단계용으로 나눈다.
+corpus:
+  dataset: HuggingFaceFW/fineweb
+  subset: sample-10BT
+  n_train_docs: 250000
+  n_eval_docs: 2000
+  n_heldout_docs: 30000
+  max_chars: 1200         # 영어는 한 토큰이 4~5글자라 256토큰을 채울 만큼 길게 둔다
+  overlap_words: 12       # Dreaddit 글과 연속 12단어가 같은 문서는 뺀다
+
+activations:
+  seq_len: 256            # 문서당 앞 256토큰
+  skip_first_token: true  # 첫 토큰은 값이 유독 커서(attention sink) 학습에서 뺀다
+  forward_batch: 16       # 한 번에 Qwen에 넣는 문서 수
+  buffer_tokens: 500000   # 이만큼 모아 섞은 뒤 SAE 학습에 쓴다
+
+sae:
+  n_latents: 16384        # 노드 수 (d_model 2048의 8배)
+  k: 32                   # 토큰마다 켜지는 노드 수 (TopK)
+  aux_k: 512              # 죽은 노드를 살리는 보조 손실에 쓰는 노드 수
+  aux_coef: 0.03125       # 보조 손실 비중 (1/32)
+  dead_after_tokens: 5000000  # 이 토큰 수 동안 한 번도 안 켜지면 죽은 노드로 본다
+
+train:
+  n_tokens: 50000000
+  batch_tokens: 4096
+  lr: 0.0002
+  log_every: 200          # 스텝
+  seed: 0
+
+# 평가 때 한 번에 넣는 문서 수. 전체 모델의 출력(어휘 15만 개 × 토큰)이 커서 작게 둔다.
+eval_batch: 2

@@ -1,0 +1,31 @@
+# 4단계: 후보 노드 검증 (Dreaddit)
+
+model:
+  name: Qwen/Qwen2.5-3B-Instruct
+  dtype: bfloat16
+  device: cuda
+
+paths:
+  stage2_config: configs/stage2.yaml
+  sae: outputs/stage2/sae.pt
+  node_values: outputs/stage3/node_values.npz
+  candidates: outputs/stage3/candidates.csv
+  results_dir: outputs/stage4
+
+tasks:
+  target: stress
+  contrasts: [non_stress]
+
+# 5묶음 모두에서 후보로 뽑힌 노드만 검증한다 (모든 글이 한 번씩 테스트에 들어감)
+min_folds_selected: 5
+
+stats:
+  n_bootstrap: 2000
+  alpha: 0.05       # 노드 수 × 과제 수로 Bonferroni 보정
+  seed: 0
+
+# SAE 학습에도, Dreaddit에도 쓰지 않은 FineWeb 문서에서 노드가 가장 크게 켜지는 곳을 읽는다
+top_docs:
+  n: 50             # 노드마다 몇 개를 읽을지
+  context_tokens: 12   # 가장 크게 켜진 토큰 앞뒤로 몇 토큰을 보여 줄지
+  batch: 16

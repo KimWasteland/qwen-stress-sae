@@ -1,0 +1,2 @@
+﻿과제,묶음별로 고른 층,테스트 AUC,0번층 AUC,TF-IDF AUC,커뮤니티만 AUC,길이만 AUC,무작위 p,0번층 p,TF-IDF p,커뮤니티 p,무작위보다 유의,0번층보다 유의,TF-IDF보다 유의,커뮤니티보다 유의,글 수 (스트레스/대조)
+stress vs non_stress,mean23 mean23 mean22 mean23 mean25,0.8824,0.8091,0.8401,0.6103,0.5350,0.0005,0.0005,0.0005,0.0005,True,True,True,True,1848/1678
